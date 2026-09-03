@@ -289,6 +289,11 @@ in
           };
         };
 
+      haproxy = mkIf config.services.haproxy.enable {
+        name = "HAProxy";
+        icon = "services.haproxy";
+      };
+
       harmonia =
         mkIf (config.services.harmonia-dev.cache.enable or config.services.harmonia.cache.enable)
           {
@@ -343,6 +348,17 @@ in
         icon = "services.immich";
         details.listen = mkIf config.services.immich.openFirewall {
           text = "${config.services.immich.host}:${toString config.services.immich.port}";
+        };
+      };
+
+      immich-public-proxy = mkIf config.services.immich-public-proxy.enable {
+        name = "Immich Public Proxy";
+        icon = "services.immich-public-proxy";
+        info = mkIf (
+          config.services.immich.settings.server.externalDomain != ""
+        ) config.services.immich.settings.server.externalDomain;
+        details.listen = mkIf config.services.immich-public-proxy.openFirewall {
+          text = "localhost:${toString config.services.immich-public-proxy.port}";
         };
       };
 
@@ -876,6 +892,16 @@ in
           icon = "services.transmission";
           details.listen.text = "${rpc-bind-address}:${toString rpc-port}";
         };
+
+      unbound = mkIf config.services.unbound.enable {
+        name = "Unbound";
+        icon = "services.unbound";
+        details.listen.text = toString (
+          map (
+            interface: "${interface}:${toString config.services.unbound.settings.server.port or 53}"
+          ) config.services.unbound.settings.server.interface
+        );
+      };
 
       vaultwarden =
         let
